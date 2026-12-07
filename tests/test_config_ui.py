@@ -181,7 +181,60 @@ def test_config_ui_auth_save_and_test(tmp_path: Path, monkeypatch: pytest.Monkey
         assert test_res["ok"] is True
         assert test_res["imap"]["ok"] is True
         assert test_res["smtp"]["ok"] is True
+        assert isinstance(test_res["elapsed_ms"], int) and test_res["elapsed_ms"] >= 0
+        assert isinstance(test_res["imap"]["elapsed_ms"], int)
+        assert isinstance(test_res["smtp"]["elapsed_ms"], int)
     finally:
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_config_ui_proxy_detection_and_api_proxies(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import socket
+
+    listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(8)
+    open_port = listener.getsockname()[1]
+
+    closed_probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    closed_probe.bind(("127.0.0.1", 0))
+    closed_port = closed_probe.getsockname()[1]
+    closed_probe.close()
+
+    try:
+        detected = config_ui.detect_local_proxies(ports=(open_port, closed_port), timeout=0.1)
+        assert len(detected) == 1
+        assert detected[0]["port"] == open_port
+        assert detected[0]["socks5"] == f"socks5://127.0.0.1:{open_port}"
+        assert detected[0]["http"] == f"http://127.0.0.1:{open_port}"
+
+        monkeypatch.setattr(config_ui, "COMMON_PROXY_PORTS", (open_port, closed_port))
+        cfg_path = tmp_path / "accounts.json"
+        server, url, token = config_ui.create_config_ui_server(config_path=cfg_path, port=0)
+        base_url = url.split("/?", 1)[0]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            bad_code, _ = _http_call(f"{base_url}/api/proxies")
+            assert bad_code == 403
+
+            ok_code, raw_proxies = _http_call(f"{base_url}/api/proxies", token=token)
+            assert ok_code == 200
+            proxies_data = json.loads(raw_proxies)
+            assert proxies_data["checked_ports"] == [open_port, closed_port]
+            assert [p["port"] for p in proxies_data["detected_proxies"]] == [open_port]
+
+            cfg_code, raw_cfg = _http_call(f"{base_url}/api/config", token=token)
+            assert cfg_code == 200
+            cfg_data = json.loads(raw_cfg)
+            assert [p["port"] for p in cfg_data["detected_proxies"]] == [open_port]
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+    finally:
+        listener.close()

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="380" viewBox="0 0 1200 380"
+     role="img" aria-labelledby="arch-zh-title arch-zh-desc">
+  <title id="arch-zh-title">jc-mail-mcp 架构图 — 单进程按账号独立分流</title>
+  <desc id="arch-zh-desc">三段式架构图：本机多个 AI Agent 通过 Magpie 共享 7 个 MCP 工具，在单进程内按账号分别走直连 TCP Socket 或隔离 PySocks 代理隧道连接各邮箱服务器。</desc>
+
+  <rect x="1" y="1" width="1198" height="378" rx="20" fill="#EFF1EC" stroke="#D9DDD5" stroke-width="2"/>
+
+  <!-- Stage 1: 本机 AI 智能体 -->
+  <g id="stage-agents-zh" transform="translate(40 38)">
+    <rect x="0" y="0" width="290" height="304" rx="14" fill="#FFFFFF" stroke="#D9DDD5" stroke-width="1.5"/>
+    <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="700" fill="#181A18">本机 AI Agent</text>
+    <text x="20" y="58" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#5A615A">共用同一个 MCP 服务入口</text>
+
+    <rect x="18" y="76" width="254" height="52" rx="10" fill="#EAF1FF"/>
+    <text x="34" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#164396">Magpie 统一网关</text>
+
+    <rect x="18" y="140" width="254" height="48" rx="10" fill="#F6F7F4"/>
+    <text x="34" y="170" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="600" fill="#181A18">Claude Code · Codex</text>
+
+    <rect x="18" y="198" width="254" height="48" rx="10" fill="#F6F7F4"/>
+    <text x="34" y="228" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="600" fill="#181A18">Antigravity · Cursor</text>
+
+    <text x="20" y="280" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, ui-monospace, monospace" font-size="18" fill="#484E48">account=&quot;163&quot; | &quot;gmail&quot;</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M336 190h48m-10-9l12 9-12 9" fill="none" stroke="#1B52B5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Stage 2: jc-mail-mcp 核心引擎 -->
+  <g id="stage-core-zh" transform="translate(394 38)">
+    <rect x="0" y="0" width="366" height="304" rx="14" fill="#FFFFFF" stroke="#1B52B5" stroke-width="2"/>
+    <text x="20" y="34" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, ui-monospace, monospace" font-size="22" font-weight="700" fill="#164396">jc-mail-mcp 核心</text>
+    <text x="20" y="58" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#5A615A">无本地邮件库 · 配置热重载</text>
+
+    <rect x="18" y="76" width="330" height="62" rx="10" fill="#F6F7F4"/>
+    <text x="32" y="102" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#181A18">7 个高内聚 MCP 工具</text>
+    <text x="32" y="126" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, ui-monospace, monospace" font-size="18" fill="#484E48">list / search / read / send</text>
+
+    <rect x="18" y="148" width="330" height="62" rx="10" fill="#F6F7F4"/>
+    <text x="32" y="174" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#181A18">云端留存 · 按需清洗</text>
+    <text x="32" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#484E48">HTML 转纯文本 · max_chars 截断</text>
+
+    <rect x="18" y="220" width="330" height="66" rx="10" fill="#FEF3DC"/>
+    <text x="32" y="247" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#7A4400">三重安全护栏</text>
+    <text x="32" y="272" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#7A4400">read_only · confirm=True · 仅软删除</text>
+  </g>
+
+  <!-- Split Arrows 2 -> 3 -->
+  <path d="M766 130c28 0 24-22 52-22m-10-9l12 9-12 9" fill="none" stroke="#0F5A36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M766 250c28 0 24 22 52 22m-10-9l12 9-12 9" fill="none" stroke="#1B52B5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Stage 3A: 直连通道 -->
+  <g id="stage-direct-zh" transform="translate(828 38)">
+    <rect x="0" y="0" width="332" height="140" rx="14" fill="#FFFFFF" stroke="#0F5A36" stroke-width="2"/>
+    <rect x="18" y="16" width="82" height="28" rx="14" fill="#E7F5ED"/>
+    <text x="39" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#0F5A36">直连</text>
+    <text x="112" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#181A18">TCP Socket</text>
+    <text x="18" y="76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="600" fill="#181A18">163 · 126 · QQ (proxy=null)</text>
+    <text x="18" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#484E48">自动发送 RFC 2971 ID 与中文兼容</text>
+  </g>
+
+  <!-- Stage 3B: 隔离代理通道 -->
+  <g id="stage-proxy-zh" transform="translate(828 202)">
+    <rect x="0" y="0" width="332" height="140" rx="14" fill="#FFFFFF" stroke="#1B52B5" stroke-width="2"/>
+    <rect x="18" y="16" width="96" height="28" rx="14" fill="#EAF1FF"/>
+    <text x="33" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#164396">走代理</text>
+    <text x="126" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#181A18">PySocks 隔离隧道</text>
+    <text x="18" y="76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="600" fill="#181A18">Gmail · iCloud (socks5 / http)</text>
+    <text x="18" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#484E48">免全局 TUN · 账号间互不串流</text>
+  </g>
+</svg>

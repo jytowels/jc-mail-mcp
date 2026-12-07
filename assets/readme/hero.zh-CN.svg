@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1200" height="360" viewBox="0 0 1200 360"
+     role="img" aria-labelledby="hero-zh-title hero-zh-desc">
+  <title id="hero-zh-title">jc-mail-mcp — 多账号邮箱 MCP 服务</title>
+  <desc id="hero-zh-desc">面向本机多 AI Agent 共用的轻量多账号邮箱 MCP 服务，支持免全局 TUN 按账号独立直连或走代理、按需拉取与只读安全护栏。</desc>
+
+  <rect x="1" y="1" width="1198" height="358" rx="20" fill="#EFF1EC" stroke="#D9DDD5" stroke-width="2"/>
+
+  <g id="hero-copy-zh" transform="translate(52 44)">
+    <rect x="0" y="0" width="326" height="34" rx="17" fill="#EAF1FF"/>
+    <text x="18" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#164396">MCP 邮件服务 · 多账号独立分流</text>
+
+    <text x="0" y="102" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="56" font-weight="800" fill="#181A18" letter-spacing="-0.8">jc-mail-mcp</text>
+
+    <text x="0" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="500" fill="#484E48">本机所有 AI Agent 共用这一个邮箱 MCP 服务。</text>
+    <text x="0" y="184" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="500" fill="#484E48">单进程内按账号直连或走代理，无需全局 TUN。</text>
+
+    <g id="hero-pills-zh" transform="translate(0 226)">
+      <rect x="0" y="0" width="206" height="38" rx="8" fill="#E7F5ED"/>
+      <text x="16" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#0F5A36">直连 + SOCKS5/HTTP</text>
+
+      <rect x="218" y="0" width="174" height="38" rx="8" fill="#FFFFFF" stroke="#D9DDD5" stroke-width="1.5"/>
+      <text x="234" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600" fill="#181A18">仅 7 个精简工具</text>
+
+      <rect x="404" y="0" width="182" height="38" rx="8" fill="#FEF3DC"/>
+      <text x="420" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#7A4400">只读锁与软删除</text>
+    </g>
+  </g>
+
+  <g id="dispatch-card-zh" transform="translate(664 34)">
+    <rect x="0" y="0" width="488" height="292" rx="16" fill="#FFFFFF" stroke="#D9DDD5" stroke-width="1.5"/>
+
+    <rect x="18" y="14" width="32" height="32" rx="8" fill="#1B52B5"/>
+    <path d="M25 24h18v12H25V24zm1.5 1.5l7.5 5.5 7.5-5.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="62" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="700" fill="#181A18">单进程按账号路由</text>
+
+    <rect x="354" y="15" width="116" height="30" rx="15" fill="#E7F5ED"/>
+    <text x="372" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#0F5A36">1 个进程</text>
+
+    <line x1="18" y1="58" x2="470" y2="58" stroke="#EAEDE7" stroke-width="1.5"/>
+
+    <g transform="translate(18 70)">
+      <rect x="0" y="0" width="452" height="62" rx="10" fill="#F6F7F4"/>
+      <text x="16" y="27" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, ui-monospace, monospace" font-size="20" font-weight="700" fill="#181A18">account=&quot;163&quot;</text>
+      <text x="16" y="51" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, ui-monospace, monospace" font-size="18" fill="#0F5A36">直连 → imap.163.com</text>
+      <rect x="352" y="16" width="86" height="30" rx="15" fill="#E7F5ED"/>
+      <text x="376" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#0F5A36">直连</text>
+    </g>
+
+    <g transform="translate(18 142)">
+      <rect x="0" y="0" width="452" height="62" rx="10" fill="#F6F7F4"/>
+      <text x="16" y="27" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, ui-monospace, monospace" font-size="20" font-weight="700" fill="#181A18">account=&quot;gmail&quot;</text>
+      <text x="16" y="51" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, ui-monospace, monospace" font-size="18" fill="#164396">SOCKS5 :7890 → gmail.com</text>
+      <rect x="344" y="16" width="94" height="30" rx="15" fill="#EAF1FF"/>
+      <text x="363" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#164396">走代理</text>
+    </g>
+
+    <g transform="translate(18 214)">
+      <rect x="0" y="0" width="452" height="62" rx="10" fill="#F6F7F4"/>
+      <text x="16" y="27" font-family="'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, ui-monospace, monospace" font-size="20" font-weight="700" fill="#181A18">account=&quot;icloud&quot;</text>
+      <text x="16" y="51" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" fill="#7A4400">只读锁 · 发信需 confirm=True</text>
+      <rect x="330" y="16" width="108" height="30" rx="15" fill="#FEF3DC"/>
+      <text x="346" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#7A4400">只读保护</text>
+    </g>
+  </g>
+</svg>
