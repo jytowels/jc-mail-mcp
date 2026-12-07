@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jc-mail-mcp"
+version = "0.1.0"
+description = "Lightweight multi-account Email MCP Server with per-account proxy routing, on-demand fetching, and Magpie integration."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.0.0",
+    "pysocks>=1.7.1",
+    "beautifulsoup4>=4.12.0",
+    "html2text>=2024.2.26",
+    "pydantic>=2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+jc-mail-mcp = "jc_mail_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jc_mail_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
