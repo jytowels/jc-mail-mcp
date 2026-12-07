@@ -122,3 +122,22 @@ def test_resolve_config_missing_raises(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
     with pytest.raises(FileNotFoundError, match="accounts.example.json"):
         resolve_config_path()
+
+
+def test_account_config_rejects_blank_required_fields() -> None:
+    from jc_mail_mcp.config import AccountConfig
+
+    with pytest.raises(ValueError, match="empty"):
+        AccountConfig(
+            email="   ",
+            password="secret",
+            imap_host="imap.163.com",
+            smtp_host="smtp.163.com",
+        )
+    with pytest.raises(ValueError, match="Password"):
+        AccountConfig(
+            email="me@163.com",
+            password="   ",
+            imap_host="imap.163.com",
+            smtp_host="smtp.163.com",
+        )

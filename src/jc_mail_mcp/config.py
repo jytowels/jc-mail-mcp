@@ -91,6 +91,21 @@ class AccountConfig(BaseModel):
     imap_id: dict[str, str] | None = None
     folder_map: dict[str, str] = Field(default_factory=dict)
 
+    @field_validator("email", "imap_host", "smtp_host")
+    @classmethod
+    def _validate_non_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty or whitespace.")
+        return cleaned
+
+    @field_validator("password")
+    @classmethod
+    def _validate_password(cls, value: SecretStr) -> SecretStr:
+        if not value.get_secret_value().strip():
+            raise ValueError("Password / authorization code cannot be empty.")
+        return value
+
     @field_validator("proxy")
     @classmethod
     def _validate_proxy(cls, value: str | None) -> str | None:

@@ -355,3 +355,18 @@ def test_search_falls_back_when_server_returns_empty_ok(monkeypatch) -> None:
     assert [m.uid for m in prov_generic.search_emails("Invoice")] == ["101"]
     assert [m.uid for m in prov_generic.search_emails("周报")] == ["102"]
 
+
+def test_parse_fetch_entries_merges_trailing_flags() -> None:
+    from jc_mail_mcp.providers.imap_smtp import _parse_fetch_entries
+
+    raw_response = [
+        (b"1 (UID 55 BODY[] {5}", b"hello"),
+        b" FLAGS (\\Seen))",
+    ]
+    entries = _parse_fetch_entries(raw_response)
+    assert len(entries) == 1
+    meta, body = entries[0]
+    assert body == b"hello"
+    assert b"UID 55" in meta
+    assert b"\\Seen" in meta
+

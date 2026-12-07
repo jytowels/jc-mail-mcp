@@ -24,8 +24,8 @@
 ```text
 请帮我从 https://github.com/jytowels/jc-mail-mcp.git 安装并配置 jc-mail-mcp：
 1. 将仓库克隆到本地合适目录，并执行 `uv sync` 安装依赖。
-2. 启动项目内置的本地网页配置工具（`uv run jc-mail-mcp ui`），把网页地址发给我，让我填写邮箱地址、客户端授权码 / App Password 以及各账号的代理配置，测试 IMAP/SMTP 连通性并保存到 `accounts.json`（务必确保 `accounts.json` 处于 `.gitignore` 忽略状态，绝不提交到 Git）。
-3. 如果本机安装了 Magpie，请通过 `magpie library mcp add` 将这单个 `jc-mail` MCP 服务直接注册进 Magpie（否则帮我配置到当前 MCP 客户端），并将环境变量 `JC_MAIL_CONFIG` 指向我的 `accounts.json`。
+2. 启动项目内置的本地网页配置工具（`uv run jc-mail-mcp ui`），把网页地址发给我，让我填写邮箱地址、客户端授权码 / App Password 以及各账号的代理配置，测试 IMAP/SMTP 连通性并保存到 `accounts.json`。
+3. 将这个 `jc-mail` MCP 服务配置到我当前的 MCP 客户端中，并将环境变量 `JC_MAIL_CONFIG` 指向我的 `accounts.json` 路径。
 4. 做一次简单的 stdio 冒烟验证，确认全部 7 个 MCP 工具（`list_accounts`、`list_emails`、`search_emails`、`read_email`、`download_attachment`、`send_email`、`manage_email`）可正常加载。
 ```
 

@@ -24,8 +24,8 @@ Copy and send the prompt below to your AI Agent (Antigravity, Claude Code, Codex
 ```text
 Please help me install and configure jc-mail-mcp from https://github.com/jytowels/jc-mail-mcp.git:
 1. Clone the repository into a local directory (e.g., ~/jc-mail-mcp or E:\Agent\jc-mail-mcp) and run `uv sync`.
-2. Start the built-in local configuration web UI (`uv run jc-mail-mcp ui`) and give me the browser link so I can fill in my email addresses, auth codes / App Passwords, and per-account proxy settings, test IMAP/SMTP connectivity, and save to `accounts.json`. Make sure `accounts.json` stays git-ignored and is never committed.
-3. Register this single `jc-mail` MCP server into Magpie (using `magpie library mcp add`) if Magpie is installed, or into my MCP client configuration, with `JC_MAIL_CONFIG` pointing to my `accounts.json`.
+2. Start the built-in local configuration web UI (`uv run jc-mail-mcp ui`) and give me the browser link so I can fill in my email addresses, auth codes / App Passwords, and per-account proxy settings, test IMAP/SMTP connectivity, and save to `accounts.json`.
+3. Register this single `jc-mail` MCP server in my MCP client configuration, setting `JC_MAIL_CONFIG` to my `accounts.json` path.
 4. Run a quick stdio smoke test to verify that all 7 MCP tools (`list_accounts`, `list_emails`, `search_emails`, `read_email`, `download_attachment`, `send_email`, `manage_email`) load cleanly.
 ```
 

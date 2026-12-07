@@ -375,6 +375,9 @@ _HTML_TEMPLATE = """<!doctype html>
       }
     }
 
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", "/");
+    }
     init();
   </script>
 </body>
@@ -402,7 +405,12 @@ def _load_raw_for_ui(target_path: Path) -> dict[str, Any]:
     if not source.is_file():
         return {"read_only": False, "default_timeout": 30, "accounts": {}}
 
-    data = json.loads(source.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(source.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {"read_only": False, "default_timeout": 30, "accounts": {}}
+    if not isinstance(data, dict):
+        return {"read_only": False, "default_timeout": 30, "accounts": {}}
     accounts = data.get("accounts") or {}
     for acc in accounts.values():
         if isinstance(acc, dict):
@@ -549,7 +557,13 @@ def create_config_ui_server(
             return True
 
         def _read_json_body(self) -> dict[str, Any]:
-            length = int(self.headers.get("Content-Length", "0"))
+            raw_len = self.headers.get("Content-Length", "0")
+            try:
+                length = int(raw_len)
+            except ValueError as exc:
+                raise ValueError("Invalid Content-Length header.") from exc
+            if length < 0 or length > 1_048_576:
+                raise ValueError("Request body size out of allowed range (0-1 MiB).")
             raw = self.rfile.read(length) if length > 0 else b"{}"
             data = json.loads(raw.decode("utf-8"))
             if not isinstance(data, dict):
@@ -571,6 +585,7 @@ def create_config_ui_server(
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(html_bytes)))
                 self.send_header("Cache-Control", "no-store")
+                self.send_header("Referrer-Policy", "no-referrer")
                 self.end_headers()
                 self.wfile.write(html_bytes)
                 return

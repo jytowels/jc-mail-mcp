@@ -7,6 +7,7 @@ import email.policy
 import imaplib
 import logging
 import re
+import smtplib
 import threading
 import time
 from email.message import EmailMessage
@@ -50,7 +51,7 @@ _T = TypeVar("_T")
 _NETEASE_DOMAINS = ("163.com", "126.com", "yeah.net", "188.com")
 _DEFAULT_IMAP_ID = {
     "name": "jc-mail-mcp",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "vendor": "jc-mail-mcp",
 }
 
@@ -118,7 +119,13 @@ def _parse_fetch_entries(fetch_data: list[Any]) -> list[tuple[bytes, bytes]]:
             entries.append((meta, body))
         elif isinstance(item, bytes):
             stripped = item.strip()
-            if stripped and stripped != b")":
+            if not stripped or stripped == b")":
+                continue
+            # Merge trailing attributes (e.g. FLAGS after a BODY literal) into the prior entry.
+            if entries and not re.match(rb"^\d+\s+\(", stripped):
+                prev_meta, prev_body = entries[-1]
+                entries[-1] = (prev_meta + b" " + stripped, prev_body)
+            else:
                 entries.append((stripped, b""))
     return entries
 
@@ -631,9 +638,12 @@ class ImapSmtpProvider(BaseMailProvider):
 
                 if message_id:
                     escaped_id = _escape_imap_search_term(message_id)
-                    styp, sdata = client.uid("SEARCH", None, f"HEADER Message-ID {escaped_id}")
-                    if styp == "OK" and _parse_uid_list(sdata):
-                        return True, decode_mutf7(sent_folder), None
+                    try:
+                        styp, sdata = client.uid("SEARCH", None, f"HEADER Message-ID {escaped_id}")
+                        if styp == "OK" and _parse_uid_list(sdata):
+                            return True, decode_mutf7(sent_folder), None
+                    except imaplib.IMAP4.error:
+                        pass
 
                 atyp, _ = client.append(
                     quote_imap_mailbox(sent_folder),
