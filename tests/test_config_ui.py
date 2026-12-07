@@ -45,6 +45,7 @@ def test_config_ui_auth_save_and_test(tmp_path: Path, monkeypatch: pytest.Monkey
                 "accounts": {
                     "163": {
                         "email": "your_name@163.com",
+                        "display_name": "Your Name",
                         "password": "YOUR_163_AUTH_CODE",
                         "imap_host": "imap.163.com",
                         "smtp_host": "smtp.163.com",
@@ -79,6 +80,7 @@ def test_config_ui_auth_save_and_test(tmp_path: Path, monkeypatch: pytest.Monkey
         parsed_cfg = json.loads(raw_cfg)
         assert parsed_cfg["config_path"] == str(cfg_path.resolve())
         assert parsed_cfg["accounts"]["163"]["email"] == ""
+        assert parsed_cfg["accounts"]["163"]["display_name"] == ""
         assert parsed_cfg["accounts"]["163"]["password"] == ""
 
         # 4. POST /api/save rejects invalid proxy and persists valid config

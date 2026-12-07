@@ -182,8 +182,8 @@ _HTML_TEMPLATE = """<!doctype html>
             <input type="text" value="${esc(acc.email)}" oninput="state.accounts[${idx}].email=this.value" placeholder="name@example.com" />
           </div>
           <div class="row">
-            <label>发件人显示名（可选）</label>
-            <input type="text" value="${esc(acc.display_name)}" oninput="state.accounts[${idx}].display_name=this.value" placeholder="如 JC" />
+            <label>发件人显示名（留空=按默认）</label>
+            <input type="text" value="${esc(acc.display_name)}" oninput="state.accounts[${idx}].display_name=this.value" placeholder="留空则不附加自定义名称（Gmail 自动用账号默认名）" />
           </div>
           <div class="row">
             <label>授权码 / 应用密码</label>
@@ -416,10 +416,13 @@ def _load_raw_for_ui(target_path: Path) -> dict[str, Any]:
         if isinstance(acc, dict):
             email_val = str(acc.get("email") or "")
             pw_val = str(acc.get("password") or "")
+            dn_val = str(acc.get("display_name") or "").strip()
             if email_val.startswith("your_"):
                 acc["email"] = ""
             if pw_val.startswith("YOUR_"):
                 acc["password"] = ""
+            if dn_val.lower() == "your name":
+                acc["display_name"] = ""
     return {
         "read_only": bool(data.get("read_only", False)),
         "default_timeout": int(data.get("default_timeout", 30)),

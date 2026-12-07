@@ -106,6 +106,14 @@ class AccountConfig(BaseModel):
             raise ValueError("Password / authorization code cannot be empty.")
         return value
 
+    @field_validator("display_name", "username")
+    @classmethod
+    def _validate_optional_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
     @field_validator("proxy")
     @classmethod
     def _validate_proxy(cls, value: str | None) -> str | None:

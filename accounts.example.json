@@ -5,7 +5,7 @@
     "163": {
       "provider": "imap_smtp",
       "email": "your_name@163.com",
-      "display_name": "Your Name",
+      "display_name": null,
       "password": "YOUR_163_AUTH_CODE",
       "imap_host": "imap.163.com",
       "imap_port": 993,
@@ -19,7 +19,7 @@
     "gmail": {
       "provider": "imap_smtp",
       "email": "your_name@gmail.com",
-      "display_name": "Your Name",
+      "display_name": null,
       "password": "YOUR_GMAIL_APP_PASSWORD",
       "imap_host": "imap.gmail.com",
       "imap_port": 993,
