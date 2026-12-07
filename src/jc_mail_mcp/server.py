@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import logging
 import sys
 from typing import Any, Literal
@@ -187,7 +188,22 @@ def manage_email(
 
 
 def main() -> None:
-    """Run the MCPServer stdio server."""
+    """Run the MCPServer stdio server or the `ui` local configuration page."""
+    if len(sys.argv) > 1 and sys.argv[1] == "ui":
+        parser = argparse.ArgumentParser(prog="jc-mail-mcp ui")
+        parser.add_argument("--config", default=None, help="Path to accounts.json")
+        parser.add_argument("--port", type=int, default=0, help="Local port (default: random free port)")
+        parser.add_argument("--no-browser", action="store_true", help="Do not auto-open browser")
+        args = parser.parse_args(sys.argv[2:])
+        from jc_mail_mcp.config_ui import run_config_ui
+
+        run_config_ui(
+            config_path=args.config,
+            port=args.port,
+            open_browser=not args.no_browser,
+        )
+        return
+
     try:
         mcp.run()
     finally:
