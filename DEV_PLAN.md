@@ -28,7 +28,7 @@
 
 ### 1. 技术栈选型
 * **语言与包管理**：Python 3.11+（`uv` 管理依赖与运行环境）
-* **MCP SDK**：`mcp`（`FastMCP`）
+* **MCP SDK**：`mcp>=2.0.0`（`MCPServer`）
 * **协议与网络**：标准库 `imaplib` / `smtplib` / `email` + `PySocks`（支持 SOCKS5 / HTTP 代理）
 * **正文清洗**：`beautifulsoup4` / `html2text`（将 HTML 邮件转为干净纯文本/Markdown）
 
@@ -65,24 +65,32 @@
 
 ---
 
-## 三、建议目录结构
+## 三、实际目录结构
 
 ```text
 e:\Agent\jc-mail-mcp\
-├── DEV_PLAN.md              # 本开发规划文档
-├── README.md                # 使用说明与 Magpie 接入配置示例
-├── pyproject.toml           # uv 项目配置与依赖
+├── DEV_PLAN.md              # 本开发规划与交接文档
+├── README.md                # 英文自述（含 AI Agent 安装提示词）
+├── README.zh-CN.md          # 简体中文自述（含 AI Agent 安装提示词）
+├── pyproject.toml           # uv 项目配置与依赖（v1.0.0）
+├── uv.lock                  # 锁定依赖版本
 ├── accounts.example.json    # 配置模板（含 163 直连 + Gmail 代理示例，不含真实密码）
-├── .gitignore               # 必须忽略 accounts.json / .env / __pycache__ / .venv
-└── src/
-    └── jc_mail_mcp/
-        ├── __init__.py
-        ├── config.py        # 配置加载与校验（预留 UI/加密扩展）
-        ├── providers/
-        │   ├── base.py      # BaseMailProvider 抽象接口（为未来 OAuth2/特殊邮箱留空间）
-        │   └── imap_smtp.py # ImapSmtpProvider（含 PySocks 分流、SPECIAL-USE 映射、MIME 清洗）
-        ├── mail_core.py     # 核心业务调度层（与 MCP 解耦，供未来后台/UI复用）
-        └── server.py        # FastMCP 入口（仅暴露精简工具并挂载到 Magpie）
+├── .gitignore               # 忽略 accounts.json / .env / __pycache__ / .venv
+├── src/
+│   └── jc_mail_mcp/
+│       ├── __init__.py
+│       ├── models.py        # Pydantic v2 数据模型
+│       ├── config.py        # 配置加载、校验与代理 URL 解析
+│       ├── config_ui.py     # 本地网页配置工具（jc-mail-mcp ui）
+│       ├── providers/
+│       │   ├── __init__.py
+│       │   ├── base.py      # BaseMailProvider 抽象接口
+│       │   ├── proxy.py     # 隔离式 PySocks Socket 与 IMAP/SMTP 子类
+│       │   ├── mime_utils.py# MIME 解码、MUTF-7、HTML 清洗与附件净化
+│       │   └── imap_smtp.py # ImapSmtpProvider（RFC 2971 ID、SPECIAL-USE、163 检索兜底）
+│       ├── mail_core.py     # 核心业务调度层（配置热重载 + read_only 拦截）
+│       └── server.py        # MCPServer 入口（7 个工具 + `ui` 子命令）
+└── tests/                   # 单元测试套件（28 项全部通过）
 ```
 
 ---
@@ -100,12 +108,31 @@ e:\Agent\jc-mail-mcp\
 
 ---
 
-## 五、下一个对话交接事项（Git & GitHub + v1.0 开发）
+## 五、v1.0.0 验收状态与下一对话交接（Web UI 迭代 + README 美化）
 
 > [!IMPORTANT]
-> **Git / GitHub 状态提醒**：
-> 目前 **GitHub 在 Antigravity 中尚未接入**，本项目文件夹也**尚未初始化 Git 仓库**。
-> 请在**下一个对话**中按以下顺序处理：
-> 1. **初始化 Git 与接入 GitHub**：在 `e:\Agent\jc-mail-mcp` 执行 `git init`、创建 `.gitignore`（严禁提交真实 `accounts.json` 凭据），并完成 Antigravity 的 GitHub 接入与远程仓库创建/同步。
-> 2. **完成 v1.0 编码与单元测试**：按本文档第二、三节实现 `jc-mail-mcp` 核心代码。
-> 3. **接入 Magpie 网关实测**：在 Magpie 中挂载 `jc-mail-mcp`，分别验证 **163 直连** 与 **Gmail 走本地代理** 的收、搜、读、发、删全链路。
+> **当前进度**：v1.0.0 核心引擎、Magpie 挂载、双邮箱真机互测与 GitHub 开源发布已全部完成。下一个对话将聚焦 **配置 Web UI 正式版迭代** 与 **README 视觉美化**。
+
+### 1. 已完成与实测通过项
+- **公开仓库**：https://github.com/jytowels/jc-mail-mcp （`main` 分支，Public，全提交历史已核查不含 `accounts.json`）
+- **单元测试**：`.venv\Scripts\pytest.exe -v` 共 **28 项全部通过**
+- **Magpie 已接入**：`jc-mail` 已通过 `magpie library mcp add` 注册并分发至本机全部 11 个 Agent（`agy`、`antigravity`、`claude-desktop`、`codebuddy`、`codex`、`ds-bot`、`dsh`、`qoder`、`workbuddy`、`workbuddy-ai`、`zcode`）
+- **双邮箱真机互测**：`163`（直连）↔ `Gmail`（`socks5://127.0.0.1:7890`）收信、检索、HTML 清洗读信、互发与回复串线（`In-Reply-To`）、`Save to Sent`、已读/未读/软删除全链路实测通过
+- **真实服务端兼容加固**：
+  - 网易系邮箱自动发送 RFC 2971 IMAP `ID`；
+  - `163` 对关键词 `UID SEARCH` 静默返回 `('OK', [b''])` 时自动降级本地头匹配；
+  - 兼容部分 IMAP 服务器将 `FLAGS` 放在 `BODY` literal 之后返回的响应格式；
+  - `display_name` 空白与占位符归一化，避免发件人出现 `"Your Name"`。
+- **极简配置页原型已就绪**：[`config_ui.py`](src/jc_mail_mcp/config_ui.py)（`jc-mail-mcp ui`，仅绑定 `127.0.0.1:0`、`X-Token` 鉴权、支持 `/api/config`、`/api/save`、`/api/test`、`/api/shutdown`）
+- **README 美化技能已就绪**：`beautify-github-readme` 已安装至 `C:\Users\Administrator\.gemini\config\skills\beautify-github-readme`（待 UI 升级与截图素材就绪后执行）
+
+### 2. 下一对话（UI 开发）交接事项与注意事项
+1. **基于 `src/jc_mail_mcp/config_ui.py` 迭代正式版配置 UI**：
+   - 视觉体验升级（保留零额外依赖或轻量内置静态资源，开箱即用）；
+   - 增加本机常见代理端口自动探测提示（如检测 `7890` / `7897` / `10808` 等本地监听端口，作为可选建议按钮，不写死默认配置）；
+   - 完善发件人显示名、账号预设、连接测试反馈与操作引导；
+   - 产出真实配置 UI 截图素材后，可调用 `$beautify-github-readme` 为 `README.md` 与 `README.zh-CN.md` 做视觉美化。
+2. **Windows 开发与调试注意事项**：
+   - 当 Magpie 后台正在运行 `jc-mail` 时，`.venv\Scripts\jc-mail-mcp.exe` 会被进程占用，直接跑 `uv run pytest` 可能在重建可执行文件时报错；请使用 `.venv\Scripts\pytest.exe -v`（或 `uv run --no-sync pytest -v`）运行测试。
+   - 修改源码后如需让 Magpie 中的 `jc-mail` 立即加载最新代码，可执行：`magpie library mcp off jc-mail; magpie library mcp on jc-mail`。
+   - 严禁提交本地 `accounts.json`（已由 `.gitignore` 忽略）。
