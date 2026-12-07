@@ -174,10 +174,12 @@ class ImapSmtpProvider(BaseMailProvider):
         self._raw_folders.clear()
         return client
 
-    def _maybe_send_imap_id(self, client: imaplib.IMAP4) -> None:
+    def _is_netease_host(self) -> bool:
         host_lower = self.config.imap_host.lower()
-        is_netease = any(host_lower.endswith(dom) for dom in _NETEASE_DOMAINS)
-        id_map = self.config.imap_id or (_DEFAULT_IMAP_ID if is_netease else None)
+        return any(host_lower.endswith(dom) for dom in _NETEASE_DOMAINS)
+
+    def _maybe_send_imap_id(self, client: imaplib.IMAP4) -> None:
+        id_map = self.config.imap_id or (_DEFAULT_IMAP_ID if self._is_netease_host() else None)
         if not id_map:
             return
         try:
@@ -381,6 +383,30 @@ class ImapSmtpProvider(BaseMailProvider):
 
         return self._with_imap_retry(_op)
 
+    def _search_recent_headers_locally(
+        self,
+        client: imaplib.IMAP4,
+        display_folder: str,
+        query: str,
+        limit: int,
+        scan_window: int = 200,
+    ) -> list[EmailSummary]:
+        typ, search_data = client.uid("SEARCH", None, "ALL")
+        if typ != "OK":
+            raise RuntimeError(f"IMAP UID SEARCH ALL failed on {self.account_name!r}")
+        all_uids = _parse_uid_list(search_data)
+        all_uids.sort(key=int, reverse=True)
+        recent_summaries = self._fetch_summaries(client, all_uids[:scan_window], display_folder)
+        needle = query.lower()
+        matched = [
+            item
+            for item in recent_summaries
+            if needle in item.subject.lower()
+            or needle in item.from_addr.lower()
+            or needle in item.to_addr.lower()
+        ]
+        return matched[:limit]
+
     def search_emails(
         self,
         query: str,
@@ -395,47 +421,40 @@ class ImapSmtpProvider(BaseMailProvider):
         def _op(client: imaplib.IMAP4) -> list[EmailSummary]:
             resolved = self._select_folder(client, folder, readonly=True)
             display_folder = decode_mutf7(resolved)
-            is_ascii = cleaned_query.isascii()
 
-            if is_ascii:
+            if self._is_netease_host():
+                return self._search_recent_headers_locally(
+                    client, display_folder, cleaned_query, safe_limit
+                )
+
+            uids: list[str] = []
+            if cleaned_query.isascii():
                 q_escaped = _escape_imap_search_term(cleaned_query)
                 criteria = f"(OR SUBJECT {q_escaped} (OR FROM {q_escaped} TEXT {q_escaped}))"
-                typ, search_data = client.uid("SEARCH", None, criteria)
-                if typ == "OK":
-                    uids = _parse_uid_list(search_data)
-                    uids.sort(key=int, reverse=True)
-                    return self._fetch_summaries(client, uids[:safe_limit], display_folder)
-                raise RuntimeError(f"IMAP UID SEARCH failed on {self.account_name!r}")
+                try:
+                    typ, search_data = client.uid("SEARCH", None, criteria)
+                    if typ == "OK":
+                        uids = _parse_uid_list(search_data)
+                except imaplib.IMAP4.error as exc:
+                    logger.debug("Server rejected ASCII SEARCH (%s); using header fallback", exc)
+            else:
+                try:
+                    client.literal = cleaned_query.encode("utf-8")
+                    typ, search_data = client.uid("SEARCH", "CHARSET", "UTF-8", "TEXT")
+                    if typ == "OK":
+                        uids = _parse_uid_list(search_data)
+                except imaplib.IMAP4.error as exc:
+                    logger.debug("Server rejected UTF-8 SEARCH (%s); using header fallback", exc)
+                finally:
+                    client.literal = None
 
-            # Non-ASCII query: try UTF-8 IMAP search first, fall back to local header filter.
-            try:
-                encoded_q = cleaned_query.encode("utf-8")
-                client.literal = encoded_q
-                typ, search_data = client.uid("SEARCH", "CHARSET", "UTF-8", "TEXT")
-                if typ == "OK":
-                    uids = _parse_uid_list(search_data)
-                    uids.sort(key=int, reverse=True)
-                    return self._fetch_summaries(client, uids[:safe_limit], display_folder)
-            except imaplib.IMAP4.error as exc:
-                logger.debug("Server rejected UTF-8 SEARCH (%s); using header fallback", exc)
-            finally:
-                client.literal = None
+            if uids:
+                uids.sort(key=int, reverse=True)
+                return self._fetch_summaries(client, uids[:safe_limit], display_folder)
 
-            typ, search_data = client.uid("SEARCH", None, "ALL")
-            if typ != "OK":
-                raise RuntimeError(f"IMAP UID SEARCH ALL failed on {self.account_name!r}")
-            all_uids = _parse_uid_list(search_data)
-            all_uids.sort(key=int, reverse=True)
-            recent_summaries = self._fetch_summaries(client, all_uids[:200], display_folder)
-            needle = cleaned_query.lower()
-            matched = [
-                item
-                for item in recent_summaries
-                if needle in item.subject.lower()
-                or needle in item.from_addr.lower()
-                or needle in item.to_addr.lower()
-            ]
-            return matched[:safe_limit]
+            return self._search_recent_headers_locally(
+                client, display_folder, cleaned_query, safe_limit
+            )
 
         return self._with_imap_retry(_op)
 

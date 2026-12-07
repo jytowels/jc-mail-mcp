@@ -326,3 +326,32 @@ def test_imap_auto_reconnect_on_abort(monkeypatch) -> None:
 
     items = provider.list_emails(limit=5)
     assert len(items) == 2
+
+
+def test_search_falls_back_when_server_returns_empty_ok(monkeypatch) -> None:
+    class EmptySearchIMAP(FakeIMAPClient):
+        def uid(self, command: str, *args):
+            if command.upper() == "SEARCH":
+                criteria = args[1] if len(args) > 1 else ""
+                if criteria != "ALL":
+                    return ("OK", [b""])
+            return super().uid(command, *args)
+
+    # 1. NetEase host (163) goes straight to local recent header filtering
+    prov_163 = ImapSmtpProvider("163", _make_163_account())
+    monkeypatch.setattr(prov_163, "_connect_imap", lambda: EmptySearchIMAP())
+    assert [m.uid for m in prov_163.search_emails("Invoice")] == ["101"]
+    assert [m.uid for m in prov_163.search_emails("周报")] == ["102"]
+
+    # 2. Generic host returning ('OK', [b'']) falls back to local recent header filtering too
+    generic_cfg = AccountConfig(
+        email="me@example.com",
+        password="pw",
+        imap_host="imap.example.com",
+        smtp_host="smtp.example.com",
+    )
+    prov_generic = ImapSmtpProvider("generic", generic_cfg)
+    monkeypatch.setattr(prov_generic, "_connect_imap", lambda: EmptySearchIMAP())
+    assert [m.uid for m in prov_generic.search_emails("Invoice")] == ["101"]
+    assert [m.uid for m in prov_generic.search_emails("周报")] == ["102"]
+
